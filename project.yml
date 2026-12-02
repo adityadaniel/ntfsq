@@ -1,0 +1,65 @@
+name: NTFSQ
+
+options:
+  bundleIdPrefix: dev.ntfsq
+  deploymentTarget:
+    macOS: "15.0"
+  createIntermediateGroups: true
+  generateEmptyDirectories: true
+
+packages:
+  NTFSQCore:
+    path: Packages/NTFSQCore
+
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    SWIFT_STRICT_CONCURRENCY: complete
+    MACOSX_DEPLOYMENT_TARGET: "15.0"
+
+targets:
+  NTFSQ:
+    type: application
+    platform: macOS
+    deploymentTarget: "15.0"
+    sources:
+      - path: App
+        excludes:
+          - "Resources/**"
+      # Everything in App/Resources (including the root helper script) is copied
+      # into the app bundle's Resources folder. Optional so an empty or missing
+      # folder still generates.
+      - path: App/Resources
+        buildPhase: resources
+        optional: true
+    dependencies:
+      - package: NTFSQCore
+        product: NTFSQCore
+    settings:
+      base:
+        PRODUCT_NAME: NTFSQ
+        PRODUCT_BUNDLE_IDENTIFIER: dev.ntfsq.app
+        MARKETING_VERSION: "0.1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_LSUIElement: YES
+        INFOPLIST_KEY_CFBundleDisplayName: NTFSQ
+        INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.utilities
+        CODE_SIGN_IDENTITY: "-"
+        CODE_SIGN_STYLE: Manual
+        DEVELOPMENT_TEAM: ""
+        ENABLE_HARDENED_RUNTIME: NO
+        ENABLE_APP_SANDBOX: NO
+        CODE_SIGN_ENTITLEMENTS: ""
+        ENABLE_USER_SCRIPT_SANDBOXING: YES
+        COMBINE_HIDPI_IMAGES: YES
+
+schemes:
+  NTFSQ:
+    build:
+      targets:
+        NTFSQ: all
+    run:
+      config: Debug
+    archive:
+      config: Release
